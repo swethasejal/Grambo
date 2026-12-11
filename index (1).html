@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAMBO 💥 The Glitch Goblin Ate Your Commas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDE7FF;--card:#fff;--ink:#231942;--pink:#FF4F8B;--sun:#FFC93C;--mint:#1F9D5C;--soft:#6B5E95}
+@media (prefers-color-scheme:dark){:root{--bg:#1C1533;--card:#2A2148;--ink:#F3EEFF;--soft:#B8ACE0;--mint:#4FD18B}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:2.5rem 1.2rem 4rem}
+h1{font-size:clamp(2.6rem,11vw,5.2rem);line-height:1;margin:0;font-weight:800;letter-spacing:-.02em;display:flex;flex-wrap:wrap}
+h1 span{display:inline-block;color:var(--ink);text-shadow:4px 0 var(--pink),-4px 0 var(--sun);animation:jit 2.4s infinite steps(1)}
+h1 span:nth-child(odd){color:var(--pink);text-shadow:4px 0 var(--ink),-4px 0 var(--sun)}
+@keyframes jit{0%,88%{clip-path:none}90%{transform:translate(-4px,2px) skewX(14deg);clip-path:inset(0 0 45% 0)}93%{transform:translate(5px,-3px) rotate(-8deg)}96%{transform:scaleY(1.3)}}
+h1:hover span{animation-duration:.4s}
+@media (prefers-reduced-motion:reduce){h1 span{animation:none}}
+.tag{display:inline-block;background:var(--ink);color:var(--sun);font-weight:800;padding:.3rem .8rem;border-radius:6px;transform:rotate(-2deg);margin:.8rem 0 1rem}
+.sub{color:var(--soft);font-size:1.1rem;margin:0 0 1.5rem}
+textarea{width:100%;min-height:140px;font:inherit;font-size:1.1rem;padding:1rem;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+button{font:inherit;font-weight:800;padding:.8rem 1.4rem;border:3px solid var(--ink);border-radius:999px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:4px 4px 0 var(--ink);margin:1.2rem .6rem 0 0}
+button.alt{background:var(--sun);color:#231942}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.score{font-size:1.3rem;font-weight:800;margin:2rem 0 1rem}
+.sent{background:var(--card);border:3px solid var(--ink);border-radius:14px;padding:1rem 1.2rem;margin-bottom:1rem}
+.sent h2{font-size:1rem;margin:0 0 .4rem;color:var(--soft)}
+.sent q{display:block;font-size:1.15rem;margin-bottom:.6rem;quotes:none}
+mark{background:none;color:inherit;text-decoration:underline wavy var(--pink) 2px}
+ul{margin:0;padding-left:1.2rem}li{margin:.5rem 0}
+.bad{text-decoration:line-through;color:var(--pink);font-weight:600}.good{color:var(--mint);font-weight:800}
+.roast{color:var(--soft);display:block}
+.type{margin:0 0 .6rem}.type .roast{display:inline}
+.ok{color:var(--mint);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1 id="t" aria-label="Grambo">GRAMBO</h1>
+<p class="tag">💥 The Glitch Goblin Ate Your Commas 💥</p>
+<p class="sub">Paste one or more sentences. The goblin will point out which sentence has the bug and roast it, gently.</p>
+<textarea id="txt" aria-label="Your text" placeholder="me and him goes to the market yesterday. their going home now"></textarea>
+<button id="go">Find glitches</button><button id="ex" class="alt">Try a messy example</button>
+<div id="out" aria-live="polite"></div>
+</main>
+<script>
+const T=document.getElementById("t");T.innerHTML=[...T.textContent].map((c,k)=>`<span aria-hidden="true" style="animation-delay:${(k*.37%2.4).toFixed(2)}s;transform:rotate(${(k%3-1)*4}deg)">${c}</span>`).join("");
+// [pattern, fix, type, roast]  — fix can be a string or function(match)
+const R=[
+[/\bme and (him|her|them)\b/gi,m=>({him:"he",her:"she",them:"they"}[m.split(" ")[2].toLowerCase()])+" and I","Pronoun","‘Me and him’ walked in and the grammar police walked out."],
+[/\b(he|she|it) don'?t\b/gi,m=>m.split(" ")[0]+" doesn’t","Subject–verb","‘Don’t’ with he/she/it? That verb is wearing the wrong size shoes."],
+[/\b(they|we|you) was\b/gi,m=>m.split(" ")[0]+" were","Subject–verb","‘They was’ — time-travelling verb detected, grammar out of sync."],
+[/\b(they|we|you|I) has\b/gi,m=>m.split(" ")[0]+" have","Subject–verb","‘They has’? The verb thinks it’s talking to one person. It isn’t."],
+[/\bI is\b/g,"I am","Subject–verb","‘I is’ sounds like a robot booting up with low battery."],
+[/\b(he|she|it) (go|have|do|like|want)\b/gi,m=>{const[a,b]=m.split(" ");return a+" "+({go:"goes",have:"has",do:"does"}[b.toLowerCase()]||b+"s")},"Subject–verb","Your verb forgot its ‘s’. It left it at home with its homework."],
+[/\band (I|him|her|me|them) (goes|has|does)\b/gi,m=>m.replace(/goes|has|does/i,w=>({goes:"go",has:"have",does:"do"}[w.toLowerCase()])),"Subject–verb","Two people, one singular verb. Somebody’s getting left behind."],
+[/\b(buyed|goed|eated|runned|thinked|bringed|teached|catched)\b/gi,m=>({buyed:"bought",goed:"went",eated:"ate",runned:"ran",thinked:"thought",bringed:"brought",teached:"taught",catched:"caught"}[m.toLowerCase()]),"Irregular verb","That verb is irregular. It refuses to wear ‘-ed’ like everyone else."],
+[/\b(should|could|would|must) of\b/gi,m=>m.split(" ")[0]+" have","Phrase","‘Should of’ is what ‘should’ve’ sounds like after three cups of chai."],
+[/\btheir (is|are|was|were|going|coming)\b/gi,m=>m.replace(/their/i,w=>/is|was/i.test(m)?"there":"they’re"),"Their/there/they’re","‘Their’ is possessive. It owns things, not actions."],
+[/\byour (welcome|right|wrong|going|so)\b/gi,m=>"you’re "+m.split(" ")[1],"Your/you’re","‘Your welcome’ — welcome to WHAT? Whose welcome is it?"],
+[/\bits (a|the|not|going|been|so|very)\b/gi,m=>"it’s "+m.split(" ")[1],"Its/it’s","Missing apostrophe. It’s hiding under the keyboard."],
+[/\ba (?=[aeiou]\w)/gi,m=>m[0]+"n ","Article","‘A apple’? Your tongue just tripped over a vowel."],
+[/\b(\w+) \1\b/gi,m=>m.split(" ")[0],"Repeated word","Echo… echo… you typed that word twice."],
+[/\b(alot|irregardless|becuase|recieve|definately|seperate|untill|tommorow|wich)\b/gi,m=>({alot:"a lot",irregardless:"regardless",becuase:"because",recieve:"receive",definately:"definitely",seperate:"separate",untill:"until",tommorow:"tomorrow",wich:"which"}[m.toLowerCase()]),"Spelling","Spell-check fainted. Please send help."],
+[/\b(dont|cant|wont|didnt|isnt|doesnt|im)\b/gi,m=>({im:"I’m"}[m.toLowerCase()]||m.slice(0,-1)+"’t"),"Apostrophe","An apostrophe went missing. Last seen near the full stop."],
+[/\bi\b/g,"I","Capital I","Lowercase ‘i’ is too humble. Stand tall!"],
+[/\bmore (better|worse|bigger|smaller|faster)\b/gi,m=>m.split(" ")[1],"Double comparison","‘More better’ is the grammar version of putting sugar on a gulab jamun."],
+[/\bless (people|students|friends|books|things)\b/gi,m=>"fewer "+m.split(" ")[1],"Less/fewer","You can count them, so it’s ‘fewer’. Maths and English, together at last."],
+[/(?:yesterday|last \w+)[^.!?]*\b(go|buy|eat|see|come)\b/gi,null,"Tense","It says yesterday, but your verb still lives in the present."],
+[/ {2,}/g," ","Spacing","Two spaces? Your sentence is social distancing."]
+];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const QW=/^(who|what|when|where|why|how|which|whose|is|are|am|was|were|do|does|did|can|could|will|would|shall|should|have|has|may)\b/i;
+const IMP=/^(please|let|go|come|sit|stand|open|close|stop|take|give|bring|do|don't|don’t|be|make|tell|look|listen|try|keep|eat|write|read|help|put|turn)\b/i;
+function sentType(s){
+  const t=s.trim(),w=t.replace(/[.!?]+$/,"");let kind,joke;
+  const ex=/^(what a|what an|how (?!do|does|did|are|is|can|could|will|would|many|much)|wow|oh|hurray|alas|oops)\b/i.test(w),q=!ex&&QW.test(w);
+  if(/\?$/.test(t)||(q&&!/!$/.test(t))){kind="Interrogative (question)";joke="Asking things. Very curious. 🤔"}
+  else if(ex){kind="Exclamatory";joke="So much drama! 🎭"}
+  else if(IMP.test(w)){kind="Imperative (command)";joke="Bossy sentence alert. 👑"}
+  else if(/!$/.test(t)){kind="Exclamatory";joke="So much drama! 🎭"}
+  else{kind="Declarative (statement)";joke="Just stating facts, no drama. 📢"}
+  const sub=/\b(because|although|though|since|unless|while|whereas|if|when|whenever|after|before|until|who|whom|which|that|where)\b/i.test(w.replace(QW,""));
+  const co=/(,?\s(and|but|or|so|yet)\s+(I|you|he|she|it|we|they|this|that|there|my|his|her|the)\b)|;/i.test(w);
+  const structure=co&&sub?"Compound-complex":sub?"Complex":co?"Compound":"Simple";
+  return{kind,structure,joke,question:q&&!/\?$/.test(t)};
+}
+function check(s){
+  const g=[];
+  for(const[re,fix,type,roast]of R){re.lastIndex=0;let m;
+    while((m=re.exec(s))){ if(!m[0].length){re.lastIndex++;continue}
+      g.push({i:m.index,len:m[0].length,wrong:m[0],right:fix==null?"(change the verb to past tense)":typeof fix=="function"?fix(m[0]):fix,type,roast});}}
+  const t=s.trim();
+  if(/^[a-z]/.test(t)&&!/^i\b/.test(t))g.push({i:s.indexOf(t[0]),len:1,wrong:t[0],right:t[0].toUpperCase(),type:"Capital letter",roast:"Your sentence woke up without brushing — start with a capital!"});
+  if(sentType(s).question&&/[.!]$/.test(t))g.push({i:-1,wrong:t.slice(-1),right:"?",type:"Question mark",roast:"It asks a question but ends like a statement. Identity crisis!"});
+  if(!/[.!?]$/.test(t))g.push({i:-1,wrong:"(no ending)",right:"add . ! or ?",type:"Punctuation",roast:"This sentence just… stops. Like a movie with no climax."});
+  return g;
+}
+function highlight(s,g){
+  let out="",pos=0;
+  g.filter(x=>x.i>=0).sort((a,b)=>a.i-b.i).forEach(x=>{if(x.i<pos)return;out+=esc(s.slice(pos,x.i))+"<mark>"+esc(s.substr(x.i,x.len))+"</mark>";pos=x.i+x.len});
+  return out+esc(s.slice(pos));
+}
+const out=document.getElementById("out"),txt=document.getElementById("txt");
+const ex=["me and him goes to the market yesterday and buyed a apple","their going to there house becuase they has forgot its keys","She don't like nothing about mondays.","i think this is more better than the the old one"];
+let ei=0;document.getElementById("ex").onclick=()=>{txt.value=ex.join(". ")+". "+ex[ei++%ex.length]};
+document.getElementById("go").onclick=()=>{
+  const text=txt.value.trim();
+  if(!text){out.innerHTML='<p class="score">Type something first. An empty box has zero glitches, but also zero fun.</p>';return}
+  const sents=text.match(/[^.!?]+[.!?]*/g)||[text];let total=0,html="";
+  sents.forEach((s,n)=>{const g=check(s);total+=g.length;
+    const ty=sentType(s);html+=`<div class="sent"><h2>Sentence ${n+1} · ${g.length?g.length+" glitch"+(g.length>1?"es":""):"clean"}</h2><p class="type"><strong>Type:</strong> ${ty.kind} · ${ty.structure} sentence <span class="roast">${ty.joke}</span></p><q>${highlight(s.trim()===s?s:s.trim(),g.map(x=>({...x,i:x.i<0?-1:x.i-(s.length-s.trimStart().length)})))}</q>`+
+    (g.length?"<ul>"+g.map(x=>`<li><strong>${esc(x.type)}:</strong> <span class="bad">${esc(x.wrong)}</span> → <span class="good">${esc(x.right)}</span><span class="roast">${esc(x.roast)}</span></li>`).join("")+"</ul>":'<p class="ok">No glitches. This sentence could teach English. 🏆</p>')+"</div>"});
+  const v=total==0?"Flawless. Are you secretly a dictionary?":total<4?"Minor glitches. Your grammar needs a quick restart.":total<9?"Grammar is buffering… please wait.":"Full system crash! Call the English teacher.";
+  out.innerHTML=`<p class="score">${total} glitch${total==1?"":"es"} in ${sents.length} sentence${sents.length==1?"":"s"} — ${v}</p>`+html;
+};
+</script>
+</body>
+</html>
